@@ -2,7 +2,6 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUUID } = require('node:crypto');
 const { loadScripts, plain } = require('./helpers/harness');
 
 const { self } = loadScripts(['lib/sync/compression.js', 'lib/sync/hash.js']);
@@ -59,7 +58,7 @@ describe('hash bucket', () => {
 
   it('spreads ids across many buckets', () => {
     const used = new Set();
-    for (let i = 0; i < 2000; i++) used.add(bucket(randomUUID(), 400));
+    for (let i = 0; i < 2000; i++) used.add(bucket(crypto.randomUUID(), 400));
     assert.ok(used.size > 300, `only ${used.size} of 400 buckets used`);
   });
 });

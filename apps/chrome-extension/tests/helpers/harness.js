@@ -12,7 +12,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { webcrypto } = require('node:crypto');
 
 const EXTENSION_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -172,7 +171,7 @@ function loadScripts(files, { globals = {}, importScripts = true } = {}) {
     },
     setTimeout,
     clearTimeout,
-    crypto: webcrypto, // not a global in Node 18 CommonJS
+    crypto: globalThis.crypto,
     TextEncoder,
     TextDecoder,
     Blob,

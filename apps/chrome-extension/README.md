@@ -49,7 +49,7 @@ After editing source files, click the reload icon on the extension's card in `ch
 
 ### Running the tests
 
-The tests use Node's built-in test runner (Node 18+). The content-script tests run in [jsdom](https://github.com/jsdom/jsdom), the only dev dependency, so install it once:
+The tests use Node's built-in test runner (Node 26+, the current LTS; `.nvmrc` at the repo root pins it for nvm and fnm). The content-script tests run in [jsdom](https://github.com/jsdom/jsdom), the only dev dependency, so install it once:
 
 ```sh
 cd apps/chrome-extension
