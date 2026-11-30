@@ -1,0 +1,29 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  chrome-extension:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Lowest supported version (package.json engines) and a current LTS.
+        node-version: [18, 22]
+    defaults:
+      run:
+        working-directory: apps/chrome-extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Syntax check
+        run: for f in $(git ls-files '*.js'); do node --check "$f"; done
+      - name: Unit tests
+        run: npm test

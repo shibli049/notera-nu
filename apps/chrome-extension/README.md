@@ -47,6 +47,17 @@ Notera Nu is plain vanilla JS/HTML/CSS — no build step, no dependencies.
 
 After editing source files, click the reload icon on the extension's card in `chrome://extensions` to pick up changes. Content scripts already injected into open tabs need a page refresh.
 
+### Running the tests
+
+Unit tests use Node's built-in test runner (Node 18+) and need no `npm install`:
+
+```sh
+cd apps/chrome-extension
+npm test
+```
+
+`tests/helpers/harness.js` loads the extension's scripts into a Node `vm` context with a fake `chrome` API, so the tests call `self.NotaStorage`, `self.NotaMerge` and the rest directly. `package.json` exists only for this script; the extension itself still has no dependencies.
+
 ## Permissions
 
 | Permission | Why |
