@@ -106,10 +106,6 @@ describe('mergeNotes', () => {
 
   it(
     'breaks exact updatedAt ties the same way on both devices',
-    {
-      todo:
-        'merge.js tiebreaks on rn.id < ln.id, but both copies share an id, so each device keeps its own copy and they never converge (#6)',
-    },
     () => {
       // Same note, same updatedAt, different content (two devices, same millisecond).
       const t = NOW - DAY;
