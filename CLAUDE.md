@@ -11,7 +11,7 @@ This is a monorepo. The only app so far is the Chrome extension in `apps/chrome-
 The extension is plain vanilla JS/HTML/CSS (Manifest V3). There is no build step, no package manager, and no lint config.
 
 - **Run:** go to `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `apps/chrome-extension/`. After editing, click reload on the extension's card. Tabs that were already open keep the old content script until you refresh them; until then `chrome.*` calls throw "Extension context invalidated".
-- **Quick check:** `node --check <file>.js` checks syntax, and `python3 -m json.tool manifest.json` validates the manifest.
+- **Quick check:** `node --check <file>.js` checks syntax (all at once: `git ls-files '*.js' | xargs -n1 node --check`), and `python3 -m json.tool manifest.json` validates the manifest.
 - **Tests:** none yet. The planned setup is `node:test` with a fake `chrome`, then jsdom, then Playwright (GitHub issues #2–#4).
 - **Releases:** bump `version` in `manifest.json` in its own commit ("Bump extension version to X.Y.Z").
 
@@ -20,7 +20,7 @@ The extension is plain vanilla JS/HTML/CSS (Manifest V3). There is no build step
 **No modules.** Every file is a classic script that attaches its API to a global on `self`: `self.NotaStorage`, `self.NotaTranslate`, `self.NotaMerge`, `self.NotaSyncEngine`, `self.NotaDriveBackend`, and so on. Load order matters, and it is set in three places:
 - the service worker, through `importScripts(...)` at the top of `background.js`
 - the content script, through `content_scripts[].js` in `manifest.json` (`storage.js`, then `translate.js`, then `content.js`)
-- the popup, through `<script>` tags in `popup/popup.html`
+- the popup, through `<script>` tags in `popup/popup.html` (only `storage.js` today; the popup has no sync or translate code and reaches sync by messaging the background)
 
 When you add a `lib/` file, add it everywhere it's needed. Scripts loaded together share one global scope, which is why every top-level name has a `nota`/`NOTA_` prefix.
 
@@ -45,12 +45,8 @@ The card's "Scores" panel shows the detector's raw per-language scores and why a
 - Duplicates are matched by `normalizeText`, not by ID, both when saving and on import, because IDs don't survive CSV or spreadsheet edits. Open popups re-render through `chrome.storage.onChanged`.
 
 **Sync** (`lib/sync/`): sync can be off, use Chrome Sync, or use Google Drive, set by `settings.syncBackend`.
-- A sync runs when a note changes (debounced through an alarm), every 15 minutes, or when the user clicks Sync now. `engine.js` makes every trigger share one in-flight run.
+- A sync runs when a note changes (debounced through a 1-minute alarm), every 15 minutes, or when the user clicks Sync now. `engine.js` makes every trigger share one in-flight run.
 - Each run pulls from the active backend, merges with the local copy, saves the result locally, and pushes it back. On a `CONCURRENT_WRITE` error it pulls, merges and pushes once more.
-- `merge.js` is a pure function: for each note, whichever copy has the newer `updatedAt` wins. Tombstones older than 30 days are purged.
+- `compression.js` holds the gzip+base64 helpers both backends use. `merge.js` is a pure function: for each note, whichever copy has the newer `updatedAt` wins. Tombstones older than 30 days are purged.
 - `chromeSyncBackend.js` gzips and base64-encodes the notes, then splits them across hashed buckets (`hash.js`) to stay inside `chrome.storage.sync` quotas.
 - `driveBackend.js` stores one gzipped file in Drive's `appDataFolder` and uses `chrome.identity` with the OAuth client in `manifest.json`. The manifest `key` keeps the extension ID stable so that the OAuth client matches.
-
-## Gotchas
-
-- `README.md`'s "How it works" section still says there is no sync backend, which is out of date. Trust the code.

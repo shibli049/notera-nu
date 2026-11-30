@@ -27,7 +27,7 @@ A Chrome extension for saving notes on words and phrases as you read the web. Se
 | `lib/storage.js` | Shared storage layer (`self.NotaStorage`) wrapping `chrome.storage.local`. All reads/writes to notes and settings go through here. |
 | `popup/` | The extension popup — note list, search, export/import, and the translation settings (target language, assumed source language). |
 
-Notes are stored locally in `chrome.storage.local` under the key `nota_notes_v1`; there's no sync backend yet (see the popup footer).
+Notes are stored locally in `chrome.storage.local` under the key `nota_notes_v1`. If sync is turned on in settings, `lib/sync/` merges them with a copy in Chrome Sync or Google Drive.
 
 ### External services
 
