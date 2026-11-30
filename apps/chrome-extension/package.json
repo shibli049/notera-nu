@@ -1,0 +1,11 @@
+{
+  "name": "notera-nu-chrome-extension",
+  "private": true,
+  "description": "Dev-only manifest for running the extension's tests. The extension itself has no build step or dependencies.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
