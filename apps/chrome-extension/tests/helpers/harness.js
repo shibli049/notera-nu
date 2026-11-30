@@ -206,4 +206,4 @@ function flush() {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
-module.exports = { loadScripts, plain, flush, EXTENSION_ROOT };
+module.exports = { loadScripts, createFakeChrome, plain, flush, EXTENSION_ROOT };

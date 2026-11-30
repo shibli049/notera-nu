@@ -49,14 +49,18 @@ After editing source files, click the reload icon on the extension's card in `ch
 
 ### Running the tests
 
-Unit tests use Node's built-in test runner (Node 18+) and need no `npm install`:
+The tests use Node's built-in test runner (Node 18+). The content-script tests run in [jsdom](https://github.com/jsdom/jsdom), the only dev dependency, so install it once:
 
 ```sh
 cd apps/chrome-extension
+npm install
 npm test
 ```
 
-`tests/helpers/harness.js` loads the extension's scripts into a Node `vm` context with a fake `chrome` API, so the tests call `self.NotaStorage`, `self.NotaMerge` and the rest directly. `package.json` exists only for this script; the extension itself still has no dependencies.
+- `tests/helpers/harness.js` loads the extension's scripts into a Node `vm` context with a fake `chrome` API, so the tests call `self.NotaStorage`, `self.NotaMerge` and the rest directly.
+- `tests/helpers/dom.js` loads `lib/storage.js`, `lib/translate.js` and `content/content.js` into a jsdom page with the same fake `chrome` and stubs for Chrome's `LanguageDetector` and `Translator`. `tests/content.test.js` drives the floating button and note card through the shadow root and calls the script's `chrome.runtime.onMessage` listener directly. jsdom has no layout, so the selection's position is stubbed and the viewport is 1024×768.
+
+`package.json` exists only for the tests; the extension itself still has no dependencies. `npm install` puts `node_modules/` inside this directory. The extension never loads anything from it, but leave it out if you zip the directory for the Chrome Web Store.
 
 ## Permissions
 
