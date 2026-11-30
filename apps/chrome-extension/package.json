@@ -6,7 +6,7 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=26"
   },
   "devDependencies": {
     "jsdom": "^26.1.0"
