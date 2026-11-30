@@ -8,7 +8,7 @@ This is a monorepo. The only app so far is the Chrome extension in `apps/chrome-
 
 ## Development
 
-The extension is plain vanilla JS/HTML/CSS (Manifest V3). There is no build step, no runtime dependencies, and no lint config. `apps/chrome-extension/package.json` only holds the `npm test` script and one dev dependency, jsdom (kept on v26 because later versions drop Node 18).
+The extension is plain vanilla JS/HTML/CSS (Manifest V3). There is no build step, no runtime dependencies, and no lint config. `apps/chrome-extension/package.json` only holds the `npm test` script and one dev dependency, jsdom.
 
 - **Run:** go to `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `apps/chrome-extension/`. After editing, click reload on the extension's card. Tabs that were already open keep the old content script until you refresh them; until then `chrome.*` calls throw "Extension context invalidated".
 - **Quick check:** `node --check <file>.js` checks syntax (all at once: `git ls-files '*.js' | xargs -n1 node --check`), and `python3 -m json.tool manifest.json` validates the manifest.
