@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repo layout
 
-This is a monorepo. The only app so far is the Chrome extension in `apps/chrome-extension/`. An Android app (`apps/android/`) is planned. User-facing docs are in `apps/chrome-extension/README.md` and `FEATURES.md`; update them when you add a feature. Third-party data attribution goes in `NOTICE.md`.
+This is a monorepo. The only app so far is the Chrome extension in `apps/chrome-extension/`. An Android app (`apps/android/`) is planned. User-facing docs are in `apps/chrome-extension/README.md` and `FEATURES.md`; update them when you add a feature. Third-party data attribution goes in `NOTICE.md`. Shared Claude Code setup (subagents, hooks, settings) lives in `.claude/` and is checked in.
 
 ## Development
 
@@ -12,8 +12,34 @@ The extension is plain vanilla JS/HTML/CSS (Manifest V3). There is no build step
 
 - **Run:** go to `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `apps/chrome-extension/`. After editing, click reload on the extension's card. Tabs that were already open keep the old content script until you refresh them; until then `chrome.*` calls throw "Extension context invalidated".
 - **Quick check:** `node --check <file>.js` checks syntax (all at once: `git ls-files '*.js' | xargs -n1 node --check`), and `python3 -m json.tool manifest.json` validates the manifest.
-- **Tests:** none yet. The planned setup is `node:test` with a fake `chrome`, then jsdom, then Playwright (GitHub issues #2–#4).
+- **Tests:** none for the extension yet (when they are added, document the command here, since the `verify-changes` skill looks here first). The push guard hook has its own: `python3 .claude/hooks/test_deny_push_to_main.py`. The planned extension setup is `node:test` with a fake `chrome`, then jsdom, then Playwright (GitHub issues #2–#4).
 - **Releases:** bump `version` in `manifest.json` in its own commit ("Bump extension version to X.Y.Z").
+
+## Working on issues
+
+When asked to work on the next issue (or "pick an issue", "do the top issue"), follow these steps without stopping to ask, unless an issue is unclear or needs a decision only the user can make:
+
+1. **Pick.** Run the `gh-issue-prioritizer` subagent (`.claude/agents/gh-issue-prioritizer.md`) and ask it for the top issue. Take the issue on its `START NEXT:` line. If it says `none`, report why and stop. If the user named an issue, skip this step and use theirs.
+2. **Read it.** `gh issue view <N> --comments`, then read the code it touches.
+3. **Branch.** From an up-to-date `main`: `git switch main && git pull --ff-only && git switch -c issue-<N>-<short-slug>`. Never commit on `main`.
+4. **Do it.** Make the change, following the architecture notes below. Update `README.md`/`FEATURES.md` for user-facing changes and `NOTICE.md` for new third-party data. Run the quick checks (`node --check`, `json.tool`).
+5. **Verify, then ship.** Follow "Finishing a change" below, passing the issue number to the verifier. The PR body gets `Closes #<N>` and a title taken from the issue.
+
+## Finishing a change
+
+After any change to code, tests or the Claude setup in `.claude/` (a refactor, fix or feature, whether or not it came from an issue), don't commit until it has been verified:
+
+1. **Verify.** Run the `change-verifier` subagent (`.claude/agents/change-verifier.md`, which uses the `verify-changes` skill in `.claude/skills/`). Tell it the base branch and what the change is meant to do (the issue number, if any). Don't verify inline yourself: the point is an independent check that isn't swayed by the decisions made while writing the change. The skill has `context: fork` and `agent: change-verifier`, so even when it fires on its own it runs in that isolated subagent, not in the main conversation. Give the verifier facts (base branch, issue, intent), never your own conclusions such as "tests already pass".
+2. **On `VERDICT: FAIL`:** fix the findings (by fixing the code, never by weakening a test), then run the verifier again. After 3 failed rounds, stop and report the remaining findings to the user, without committing.
+3. **On `VERDICT: PASS`:** ship it without asking:
+   - If you are on `main`, first create a branch (`git switch -c <type>/<short-slug>`, or `issue-<N>-<slug>`); uncommitted changes come with you.
+   - Commit: small, focused commits with imperative messages (match `git log`). Stage files by name, not `git add -A`.
+   - `git push -u origin HEAD`, then `gh pr create --base main`. The PR body has a summary, the verifier's **Tests and checks** table, its **Not verified** list as manual test steps for the reviewer, and `Closes #<N>` if there is an issue.
+   - Return the PR URL. List any ISSUE or QUESTION items the verifier raised.
+
+If the user explicitly asks you not to commit or open a PR, verify and report only.
+
+**Never push to `main`.** All changes reach `main` through a PR. A `PreToolUse` hook (`.claude/hooks/deny-push-to-main.py`, set up in `.claude/settings.json`) refuses Claude's `git push` commands that target `main`. It follows `cd`, `git switch`/`checkout`, redirections and wrappers such as `bash -c`, and it blocks when it can't tell the target branch. To get past that, name the branch: `git push -u origin <branch>`. It is a guard against mistakes, not a security boundary, so protect `main` on GitHub too. If you change the hook, run its test.
 
 ## Architecture
 
